@@ -342,24 +342,28 @@
 <script>
 (function(){
   const API = window.location.origin;
-  const RATES = { editing: 50, mastering: 50, stem: 165, revision: 0, extra_revision: 45,
+  // Mastering prices match lrrecords.com.au/store/mastering (checked 29 Nov 2026)
+  const RATES = { editing: 50, mastering: 75, stem: 165, vocsep: 130, variation: 37.5, ddp: 10, revision: 0, extra_revision: 25,
     mmb_nm_yd: 450, mmb_nm_nd: 350, mmb_ym_yd: 500, mmb_ym_nd: 400,
     mms_nm_yd_yb: 315, mms_nm_yd_nb: 300, mms_nm_nd_yb: 215, mms_nm_nd_nb: 200, mms_ym_yd_yb: 365, mms_ym_yd_nb: 350, mms_ym_nd_yb: 265, mms_ym_nd_nb: 250,
     sm_full: 100, sm_solo: 50 };
   // Sale prices (used when "Sale price" is ticked while logging work)
-  const SALE_RATES = { mmb_nm_yd: 360, mmb_nm_nd: 336, mmb_ym_yd: 456, mmb_ym_nd: 376,
+  const SALE_RATES = { mastering: 60, mmb_nm_yd: 360, mmb_nm_nd: 336, mmb_ym_yd: 456, mmb_ym_nd: 376,
     mms_nm_yd_yb: 252, mms_nm_yd_nb: 240, mms_nm_nd_yb: 172, mms_nm_nd_nb: 160, mms_ym_yd_yb: 292, mms_ym_yd_nb: 280, mms_ym_nd_yb: 212, mms_ym_nd_nb: 200 };
-  const QTY_LABELS = { editing: 'HOURS', mastering: 'SONGS', stem: 'SONGS', revision: 'ROUNDS', extra_revision: 'ROUNDS', custom: 'QTY',
+  const QTY_LABELS = { editing: 'HOURS', mastering: 'SONGS', stem: 'SONGS', vocsep: 'SONGS', variation: 'SONGS', ddp: 'PROJECTS', revision: 'ROUNDS', extra_revision: 'ROUNDS', custom: 'QTY',
     mmb_nm_yd: 'SONGS', mmb_nm_nd: 'SONGS', mmb_ym_yd: 'SONGS', mmb_ym_nd: 'SONGS',
     mms_nm_yd_yb: 'SONGS', mms_nm_yd_nb: 'SONGS', mms_nm_nd_yb: 'SONGS', mms_nm_nd_nb: 'SONGS', mms_ym_yd_yb: 'SONGS', mms_ym_yd_nb: 'SONGS', mms_ym_nd_yb: 'SONGS', mms_ym_nd_nb: 'SONGS',
     sm_full: 'SONGS', sm_solo: 'SOLOS' };
-  const UNITS = { editing: 'hr', mastering: 'song', stem: 'song', revision: 'round', extra_revision: 'round',
+  const UNITS = { editing: 'hr', mastering: 'song', stem: 'song', vocsep: 'song', variation: 'song', ddp: 'project', revision: 'round', extra_revision: 'round',
     mmb_nm_yd: 'song', mmb_nm_nd: 'song', mmb_ym_yd: 'song', mmb_ym_nd: 'song',
     mms_nm_yd_yb: 'song', mms_nm_yd_nb: 'song', mms_nm_nd_yb: 'song', mms_nm_nd_nb: 'song', mms_ym_yd_yb: 'song', mms_ym_yd_nb: 'song', mms_ym_nd_yb: 'song', mms_ym_nd_nb: 'song',
     sm_full: 'song', sm_solo: 'solo' };
   // Discounts offered when logging work. Add more here: key: { name, pct }
   const DISCOUNTS = {
-    solo_artist: { name: 'Solo Artist', pct: 20 }
+    solo_artist: { name: 'Solo Artist', pct: 20 },
+    // Mastering volume discounts from the store page
+    mastering_5_9: { name: 'Mastering 5\u20139 songs', pct: 10 },
+    mastering_10_plus: { name: 'Mastering 10+ songs', pct: 15 }
   };
   // Line-item names for types whose label is "<name> x qty"
   const TYPE_NAMES = {
@@ -585,6 +589,9 @@
             '<option value="editing">Editing</option>' +
             '<option value="mastering">Mastering</option>' +
             '<option value="stem">Stem mastering</option>' +
+            '<option value="vocsep">Vocal + instrumental separation mastering</option>' +
+            '<option value="variation">Variation master (half price)</option>' +
+            '<option value="ddp">DDP folder</option>' +
             '<option value="revision">Revision (included)</option>' +
             '<option value="extra_revision">Extra revision round</option>' +
             '<optgroup label="Mix &amp; Master (Band)">' +
@@ -964,8 +971,11 @@
       const qty = parseFloat(els.qtyInput.value) || 0;
       let label;
       if (type === 'editing') label = qty + ' hr' + (qty === 1 ? '' : 's') + ' editing';
-      else if (type === 'mastering') label = 'Standard mastering \u00d7 ' + qty;
+      else if (type === 'mastering') label = 'Standard mastering \u00d7 ' + qty + (usingSale(type) ? ' (sale price)' : '');
       else if (type === 'stem') label = 'Stem mastering \u00d7 ' + qty;
+      else if (type === 'vocsep') label = 'Vocal + instrumental separation mastering \u00d7 ' + qty;
+      else if (type === 'variation') label = 'Variation master \u00d7 ' + qty;
+      else if (type === 'ddp') label = 'DDP folder \u00d7 ' + qty;
       else if (type === 'revision') label = 'Revision (included) \u00d7 ' + qty;
       else if (type === 'extra_revision') label = 'Extra revision round \u00d7 ' + qty;
       else if (TYPE_NAMES[type]) label = TYPE_NAMES[type] + ' \u00d7 ' + qty + (usingSale(type) ? ' (sale price)' : '');
